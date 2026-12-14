@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Signed-in user profile and active store selection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "email": { "type": "string", "description": "Verified Google email address." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "activeShopId": { "type": "string", "description": "Currently selected shop ID." },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "SHOP_ADMIN", "STAFF"], "description": "Display role." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "Shop": {
+      "title": "Shop",
+      "description": "Provision or grocery store tenant configuration, settings, and subscription state.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "description": "UID of the shop owner." },
+        "name": { "type": "string", "description": "Store display name (e.g. MKN PROVISION STORE)." },
+        "tagline": { "type": "string", "description": "Store subtitle or tagline." },
+        "address": { "type": "string", "description": "Store street address." },
+        "phone": { "type": "string", "description": "Store contact phone." },
+        "gstNumber": { "type": "string", "description": "Store GSTIN registration number." },
+        "upiId": { "type": "string", "description": "Configured store UPI ID for QR payments." },
+        "upiPayeeName": { "type": "string", "description": "Payee display name on UPI QR." },
+        "upiQrImageUri": { "type": "string", "description": "Optional admin-uploaded custom QR image URI." },
+        "logoUri": { "type": "string", "description": "Optional admin-uploaded store logo URI." },
+        "gstPercent": { "type": "number", "description": "Default GST percentage." },
+        "defaultDiscountPercent": { "type": "number", "description": "Default discount percentage." },
+        "invoicePrefix": { "type": "string", "description": "Prefix for generated invoice numbers." },
+        "invoiceFooter": { "type": "string", "description": "Footer note printed on receipts." },
+        "enabledPaymentMethods": { "type": "array", "description": "Enabled payment method labels." },
+        "active": { "type": "boolean", "description": "Whether the shop is active." },
+        "subscriptionPlan": { "type": "string", "enum": ["STARTER", "PRO", "ENTERPRISE"], "description": "Subscription tier." },
+        "adminUids": { "type": "array", "description": "UIDs with shop admin privileges." },
+        "memberUids": { "type": "array", "description": "All UIDs (admins + staff) with shop access." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "name", "upiId", "gstPercent", "defaultDiscountPercent", "invoicePrefix", "enabledPaymentMethods", "active", "subscriptionPlan", "adminUids", "memberUids", "createdAt", "updatedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Shop staff account and granular permissions.",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "staffUid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["SHOP_ADMIN", "STAFF"] },
+        "canEditPrices": { "type": "boolean" },
+        "canManageStock": { "type": "boolean" },
+        "canApplyDiscounts": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "ownerUid", "staffUid", "email", "displayName", "role", "canEditPrices", "canManageStock", "canApplyDiscounts", "active", "memberUids", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Permanent barcode-linked product catalog item.",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "name": { "type": "string" },
+        "primaryBarcode": { "type": "string" },
+        "barcodes": { "type": "array" },
+        "category": { "type": "string" },
+        "purchasePrice": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "taxPercent": { "type": "number" },
+        "stockQty": { "type": "number" },
+        "minStockAlert": { "type": "number" },
+        "unit": { "type": "string" },
+        "supplierName": { "type": "string" },
+        "supplierPhone": { "type": "string" },
+        "expiryDateMillis": { "type": "integer" },
+        "imageUri": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "ownerUid", "name", "primaryBarcode", "barcodes", "category", "purchasePrice", "sellingPrice", "taxPercent", "stockQty", "minStockAlert", "unit", "enabled", "memberUids", "createdAt", "updatedAt"]
+    },
+    "Bill": {
+      "title": "Bill",
+      "description": "Completed or offline-pending invoice transaction with immutable historical pricing.",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "cashierUid": { "type": "string" },
+        "cashierName": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "finalTotal": { "type": "number" },
+        "estimatedProfit": { "type": "number" },
+        "paymentMethod": { "type": "string" },
+        "paymentStatus": { "type": "string", "enum": ["PAID", "PENDING_VERIFICATION", "FAILED"] },
+        "upiTransactionRef": { "type": "string" },
+        "cashReceived": { "type": "number" },
+        "changeDue": { "type": "number" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "syncedFromOffline": { "type": "boolean" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "ownerUid", "cashierUid", "cashierName", "invoiceNumber", "items", "subtotal", "taxAmount", "discountAmount", "finalTotal", "estimatedProfit", "paymentMethod", "paymentStatus", "cashReceived", "changeDue", "syncedFromOffline", "memberUids", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Inventory purchase, sale deduction, or manual adjustment record.",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "movementType": { "type": "string", "enum": ["PURCHASE", "SALE", "ADJUSTMENT", "RETURN"] },
+        "deltaQty": { "type": "number" },
+        "previousQty": { "type": "number" },
+        "newQty": { "type": "number" },
+        "costPerUnit": { "type": "number" },
+        "supplierName": { "type": "string" },
+        "note": { "type": "string" },
+        "performedByUid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "ownerUid", "productId", "productName", "movementType", "deltaQty", "previousQty", "newQty", "performedByUid", "memberUids", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Security and operational audit log for price updates, staff changes, and shop controls.",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetId": { "type": "string" },
+        "summary": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "ownerUid", "actorUid", "actorEmail", "action", "summary", "memberUids", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and active shop pointer scoped to authenticated UID."
+    },
+    "/shops/{shopId}": {
+      "schema": { "$ref": "#/entities/Shop" },
+      "description": "Multi-shop root documents; MKN PROVISION STORE is the primary store."
+    },
+    "/shops/{shopId}/staff/{staffUid}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Staff accounts and permissions within a shop."
+    },
+    "/shops/{shopId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Shop-scoped permanent product & barcode catalog."
+    },
+    "/shops/{shopId}/bills/{billId}": {
+      "schema": { "$ref": "#/entities/Bill" },
+      "description": "Shop-scoped historical bills and invoices."
+    },
+    "/shops/{shopId}/stock_movements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Shop-scoped inventory movement and purchase logs."
+    },
+    "/shops/{shopId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Shop-scoped audit logs for admin actions and billing."
+    }
+  }
+}

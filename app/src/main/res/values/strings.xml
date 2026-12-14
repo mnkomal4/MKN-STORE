@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">MKN Provision</string>
+    <string name="brand_full_name">MKN PROVISION STORE</string>
+    <string name="brand_short_name">MKN</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="scan_product">Scan Product</string>
+    <string name="search_product">Search products or scan barcode…</string>
+    <string name="add_product_manual">Add Manually</string>
+    <string name="checkout_pay">Proceed to Payment</string>
+    <string name="offline_mode_banner">Offline Mode — Billing saved locally</string>
+    <string name="sync_now">Sync Now</string>
+</resources>
